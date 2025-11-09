@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modelo para Previsão da FAQ - Condições Estuarinas e Fluviais</title>
+    <!-- Carrega o TailwindCSS para estilos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carrega o Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilo para o modal do gráfico */
+        #plot-modal {
+            transition: opacity 0.3s ease;
+        }
+        .chart-container {
+            position: relative;
+            width: 90vw;
+            max-width: 800px;
+            height: 70vh;
+            max-height: 600px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white p-6 md:p-8 rounded-lg shadow-lg">
+        <h1 class="text-2xl font-bold text-center text-gray-800 mb-6">
+            Modelo para Previsão da FAQ - Condições Estuarinas e Fluviais
+        </h1>
+
+        <!-- Seção de Inputs -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-4 mb-6">
+            <!-- Coluna 1 -->
+            <div>
+                <label for="entry1" class="block text-sm font-medium text-gray-700">Calado a Vante (m):</label>
+                <input type="number" id="entry1" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry2" class="block text-sm font-medium text-gray-700">Calado a Meia-Nau (m):</label>
+                <input type="number" id="entry2" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry3" class="block text-sm font-medium text-gray-700">Calado a Ré (m):</label>
+                <input type="number" id="entry3" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            
+            <!-- Coluna 2 -->
+            <div>
+                <label for="entry4" class="block text-sm font-medium text-gray-700">Densidade da Água Doce (t/m³):</label>
+                <input type="number" id="entry4" value="1.000" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry5" class="block text-sm font-medium text-gray-700">Densidade para Água Salgada (t/m³):</label>
+                <input type="number" id="entry5" value="1.025" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry6" class="block text-sm font-medium text-gray-700">Velocidade no Fundo - SOG (knots):</label>
+                <input type="number" id="entry6" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Coluna 3 -->
+            <div>
+                <label for="entry7" class="block text-sm font-medium text-gray-700">Profundidade na Carta (m):</label>
+                <input type="number" id="entry7" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry8" class="block text-sm font-medium text-gray-700">Correção do Ábaco para Prof. (m):</label>
+                <input type="number" id="entry8" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry9" class="block text-sm font-medium text-gray-700">Lpp (m):</label>
+                <input type="number" id="entry9" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Coluna 4 -->
+            <div>
+                <label for="entry10" class="block text-sm font-medium text-gray-700">Boca (m):</label>
+                <input type="number" id="entry10" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry11" class="block text-sm font-medium text-gray-700">Deslocamento (tonnes):</label>
+                <input type="number" id="entry11" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry12" class="block text-sm font-medium text-gray-700">Acel. da Gravidade (m/s²):</label>
+                <input type="number" id="entry12" value="9.81" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- Coluna 5 -->
+            <div>
+                <label for="entry13" class="block text-sm font-medium text-gray-700">KG (m):</label>
+                <input type="number" id="entry13" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry14" class="block text-sm font-medium text-gray-700">GM (m):</label>
+                <input type="number" id="entry14" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label for="entry15" class="block text-sm font-medium text-gray-700">R (Raio de curvatura) (m):</label>
+                <input type="number" id="entry15" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+        </div>
+
+        <!-- Botões -->
+        <div class="flex flex-col sm:flex-row justify-center space-y-4 sm:space-y-0 sm:space-x-4 my-6">
+            <button id="calc-button" class="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow-md hover:bg-blue-700 transition duration-300">
+                Calcular
+            </button>
+            <button id="plot-button" class="px-6 py-2 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 transition duration-300">
+                Plotar Gráfico do Squat
+            </button>
+        </div>
+
+        <!-- Resultados -->
+        <div id="results" class="mt-6 p-6 bg-gray-50 rounded-lg shadow-inner">
+            <h2 class="text-xl font-semibold text-gray-700 mb-4">Resultados:</h2>
+            <div class="space-y-2 text-gray-800">
+                <p><span class="font-semibold">Permissividade para Água Doce:</span>
+                    <span id="resultado_label" class="font-mono ml-2">...</span>
+                </p>
+                <p><span class="font-semibold">Calado a ré corrigido:</span>
+                    <span id="aftdraftcor_label" class="font-mono ml-2">...</span>
+                </p>
+                <p><span class="font-semibold">Calado a vante corrigido:</span>
+                    <span id="foredraftcor_label" class="font-mono ml-2">...</span>
+                </p>
+                <p><span class="font-semibold">Calado Correspondente:</span>
+                    <span id="hccorres_label" class="font-mono ml-2">...</span>
+                </p>
+                <p><span class="font-semibold">Coeficiente de Bloco:</span>
+                    <span id="cofblock_label" class="font-mono ml-2">...</span>
+                </p>
+                <p><span class="font-semibold">Efeito Squat:</span>
+                    <span id="yo_label" class="font-mono ml-2">...</span>
+                </p>
+                <p><span class="font-semibold">Tangente Theta:</span>
+                    <span id="tteta_label" class="font-mono ml-2">...</span>
+                </p>
+            </div>
+            <div id="error_label" class="mt-4 text-red-600 font-semibold"></div>
+        </div>
+
+    </div>
+
+    <!-- Modal do Gráfico (inicialmente oculto) -->
+    <div id="plot-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 hidden" onclick="fecharModal(event)">
+        <div class="bg-white p-6 rounded-lg shadow-xl" onclick="event.stopPropagation()">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Gráfico do Afundamento (Squat)</h2>
+                <button id="close-modal-button" class="text-gray-600 hover:text-gray-900 text-2xl">&times;</button>
+            </div>
+            <div class="chart-container">
+                <canvas id="squat-chart"></canvas>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Variável global para guardar a instância do gráfico
+        let squatChart = null;
+
+        // Adiciona um "ouvinte" para rodar o código quando a página carregar
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // Pega referências dos botões
+            const calcButton = document.getElementById('calc-button');
+            const plotButton = document.getElementById('plot-button');
+            const closeModalButton = document.getElementById('close-modal-button');
+            
+            // Adiciona funções aos cliques dos botões
+            calcButton.addEventListener('click', calcular);
+            plotButton.addEventListener('click', plot_graph);
+            closeModalButton.addEventListener('click', () => {
+                document.getElementById('plot-modal').classList.add('hidden');
+            });
+        });
+        
+        // Função para fechar o modal se clicar fora dele
+        function fecharModal(event) {
+            if (event.target.id === 'plot-modal') {
+                document.getElementById('plot-modal').classList.add('hidden');
+            }
+        }
+
+        // Função auxiliar para pegar todos os valores dos inputs
+        function getValues() {
+            const values = {};
+            for (let i = 1; i <= 15; i++) {
+                // parseFloat converte o texto do input para um número
+                // || 0 garante que se o campo estiver vazio, usamos 0
+                values['v' + i] = parseFloat(document.getElementById('entry' + i).value) || 0;
+            }
+            return values;
+        }
+
+        // Função de cálculo (tradução direta do Python)
+        function calcular() {
+            const v = getValues();
+            const errorLabel = document.getElementById('error_label');
+            errorLabel.textContent = ''; // Limpa erros antigos
+
+            try {
+                // Realiza o cálculo da permissividade
+                const resultado = (((v.v1 + (6 * v.v2) + v.v3) / 8) * (v.v5 - v.v4)).toFixed(4);
+                
+                // Realiza o cálculo do calado a ré corrigido
+                const aftdraftcor = v.v3 + parseFloat(resultado);
+                const foredraftcor = v.v1 + parseFloat(resultado);
+                
+                // Realiza o cálculo do calado correspondente
+                const hcorres = ((v.v1 + parseFloat(resultado)) + (6 * (v.v2 + parseFloat(resultado))) + (v.v3 + parseFloat(resultado))) / 8;
+
+                // Calcula o coeficiente de bloco
+                const cofblock = (v.v11 / (v.v9 * v.v10 * hcorres)).toFixed(4);
+                
+                // calcula o Efeito Squat por Yoshimura
+                const term1_yo = 0.7 + ((1.5 * aftdraftcor) / (v.v7 + v.v8));
+                const term2_yo = (v.v10 * cofblock) / v.v9;
+                const term3_yo = (15 * aftdraftcor) / (v.v7 + v.v8);
+                const term4_yo = Math.pow(((v.v10 * cofblock) / v.v9), 3);
+                const term5_yo = Math.pow((v.v6 * 0.51444), 2) / v.v12;
+                
+                const yo = ((term1_yo * term2_yo) + (term3_yo * term4_yo)) * term5_yo;
+                
+                // calcula a tangente teta
+                const tteta = (Math.pow(v.v6, 2) * (v.v13 - aftdraftcor)) / (v.v12 * v.v15 * v.v14);
+                
+                // Exibe os resultados
+                document.getElementById('resultado_label').textContent = resultado;
+                document.getElementById('aftdraftcor_label').textContent = aftdraftcor.toFixed(4);
+                document.getElementById('foredraftcor_label').textContent = foredraftcor.toFixed(4);
+                document.getElementById('hccorres_label').textContent = hcorres.toFixed(4);
+                document.getElementById('cofblock_label').textContent = cofblock;
+                document.getElementById('yo_label').textContent = yo.toFixed(4);
+                document.getElementById('tteta_label').textContent = tteta.toFixed(6);
+
+            } catch (e) {
+                console.error(e);
+                errorLabel.textContent = "Erro: Insira números válidos. " + e.message;
+            }
+        }
+
+        // Função para plotar o gráfico (tradução do Python)
+        function plot_graph() {
+            const v = getValues();
+            const errorLabel = document.getElementById('error_label');
+            errorLabel.textContent = ''; // Limpa erros antigos
+
+            try {
+                // Cálculos pré-gráfico
+                const resultado = (((v.v1 + (6 * v.v2) + v.v3) / 8) * (v.v5 - v.v4));
+                const aftdraftcor = v.v3 + resultado;
+                const hcorres = ((v.v1 + resultado) + (6 * (v.v2 + resultado)) + (v.v3 + resultado)) / 8;
+                const cofblock = v.v11 / (v.v9 * v.v10 * hcorres);
+
+                // Prepara os dados para o gráfico (eixo X e Y)
+                const x_velocidades = [];
+                const y_squat_values = [];
+                
+                // Simula o np.linspace(0, 20, 20) indo de 0 a 20, de 1 em 1
+                for (let vel = 0; vel <= 20; vel++) {
+                    const term1_yo = 0.7 + ((1.5 * aftdraftcor) / (v.v7 + v.v8));
+                    const term2_yo = (v.v10 * cofblock) / v.v9;
+                    const term3_yo = (15 * aftdraftcor) / (v.v7 + v.v8);
+                    const term4_yo = Math.pow(((v.v10 * cofblock) / v.v9), 3);
+                    // Aqui usamos 'vel' (a variável do loop) em vez de v.v6
+                    const term5_yo = Math.pow((vel * 0.51444), 2) / v.v12; 
+                    
+                    const yo_plot = ((term1_yo * term2_yo) + (term3_yo * term4_yo)) * term5_yo;
+
+                    x_velocidades.push(vel);
+                    y_squat_values.push(yo_plot.toFixed(4));
+                }
+                
+                // Pega o "contexto" do canvas
+                const ctx = document.getElementById('squat-chart').getContext('2d');
+                
+                // Se já existir um gráfico, destrói ele antes de desenhar um novo
+                if (squatChart) {
+                    squatChart.destroy();
+                }
+
+                // Cria o novo gráfico
+                squatChart = new Chart(ctx, {
+                    type: 'line', // Usaremos 'line' que fica melhor
+                    data: {
+                        labels: x_velocidades, // Eixo X
+                        datasets: [{
+                            label: 'Squat (m)',
+                            data: y_squat_values, // Eixo Y
+                            borderColor: 'red',
+                            backgroundColor: 'rgba(255, 0, 0, 0.1)',
+                            pointStyle: 'crossRot', // Tenta imitar o 'r+'
+                            pointRadius: 6,
+                            pointBorderWidth: 2,
+                            fill: false,
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Gráfico do Afundamento (Squat) em função da velocidade'
+                            }
+                        },
+                        scales: {
+                            x: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Velocidade (Kn)'
+                                }
+                            },
+                            y: {
+                                display: true,
+                                title: {
+                                    display: true,
+                                    text: 'Squat (m)'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Mostra o modal
+                document.getElementById('plot-modal').classList.remove('hidden');
+
+            } catch (e) {
+                console.error(e);
+                errorLabel.textContent = "Erro ao gerar o gráfico: " + e.message;
+            }
+        }
+
+    </script>
+</body>
+</html>
